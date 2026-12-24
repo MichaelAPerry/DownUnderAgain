@@ -8,7 +8,6 @@
 
 [![Build and deploy](https://github.com/MichaelAPerry/DownUnderAgain/actions/workflows/pages.yml/badge.svg)](https://github.com/MichaelAPerry/DownUnderAgain/actions/workflows/pages.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![No assets](https://img.shields.io/badge/art%20%26%20audio-100%25%20procedural-a7f070)
 ![License: MIT](https://img.shields.io/badge/license-MIT-f4b41b)
 
 <img src="docs/screenshots/reef.png" alt="A barracuda hunting over the Florida Keys reef" width="768">
@@ -58,9 +57,9 @@ Spring Run ─► Mangrove Estuary ─► Seagrass Flats ─► Florida Keys Ree
   - **Evolution**: eat to earn Biomass, then mutate mid-run with Power Fins, Big Jaw, Camouflage, Spike Spines and more.
   - **Tournament**: climb the whole food chain, from mosquitofish to hammerhead, with three lives.
   - **Challenge**: four random fish of growing size, one life.
-- **Custom Fish Sandbox.** Spend 20 points on size, speed, senses, jaw, camouflage, spines, armor and efficiency, then choose a diet, home waters, body shape, pattern and colours. The pixel art is generated from your design.
+- **Custom Fish Sandbox.** Spend 20 points on size, speed, senses, jaw, camouflage, spines, armor and efficiency, then choose a diet, home waters, body shape, pattern and colours. The game colours your fish from your design.
 - **Reef Codex.** A field guide that fills in as you meet each creature, with its diet, predators, conservation status and a fact.
-- **Authentic low-res look.** The game draws to a 384×216 canvas, scaled up crisply, with a fixed retro palette and chiptune sound effects. All art and sound is generated in code; there are no image or audio files.
+- **Pixel art based on the real places.** Six painted habitats and 34 animals and plants on a 960×540 canvas, exactly doubled on a 1080p screen. The art was made with an image generator (see Credits). Music and sound effects are still made in code; there are no audio files.
 
 ## How to play
 
@@ -110,7 +109,7 @@ npm run build:single # one self-contained offline HTML file in dist-single/
 Art tools:
 
 ```bash
-npm run sprites      # render every creature sprite to docs/art/sprites.png
+npm run art          # cut art/sheets into src/assets (needs Python with Pillow and numpy)
 npm run screenshots  # capture each zone to docs/screenshots/ (needs `npm run dev -- --port 5181`)
 npm run music        # render the soundtrack to WAV and report levels (same dev server)
 ```
@@ -134,6 +133,7 @@ new regions (the data model supports more than Florida) and art. Please run
 
 - Inspired by *Odell Down Under* (MECC, 1994). This is an independent fan project, not affiliated with MECC, SoftKey or the original rights holders.
 - Species information is summarised from general reference sources for educational use. If you spot an error, please open an issue.
+- **Art:** generated with Google's Nano Banana 3 and Gemini, then cut, cleaned and animated for the game. The sheets are in [art/sheets](art/sheets). The reef, seagrass and mangrove pictures were guided by public-domain, CC0 and Creative Commons photos on Wikimedia Commons, listed in [art/REFERENCES.md](art/REFERENCES.md).
 - Built with the help of [Claude Code](https://claude.com/claude-code).
 - Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) by CodeMan38 (SIL Open Font License 1.1), bundled via Fontsource.
 

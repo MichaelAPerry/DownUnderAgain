@@ -52,17 +52,3 @@ export function panel(title: string, ...children: Child[]): HTMLElement {
     h('div', { class: 'panel' }, h('h2', { class: 'panel-title', text: title }), ...children),
   );
 }
-
-/** Render a canvas sprite preview scaled up crisply. */
-export function spriteImg(canvas: HTMLCanvasElement, scale: number): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = canvas.width * scale;
-  c.height = canvas.height * scale;
-  c.className = 'pixelated';
-  const ctx = c.getContext('2d');
-  if (ctx) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(canvas, 0, 0, c.width, c.height);
-  }
-  return c;
-}

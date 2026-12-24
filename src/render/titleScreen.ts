@@ -5,10 +5,11 @@
  */
 import { PALETTE as P } from '../data/palette';
 import type { SpeciesDef } from '../data/schema';
-import { VIEW_H, VIEW_W } from '../engine/camera';
+import { VIEW_W as WORLD_W } from '../engine/camera';
+import { UI_H as VIEW_H, UI_W as VIEW_W, uiSpace, worldSpace } from './screen';
 import { GLYPHS, GLYPH_H, GLYPH_W } from './fontGlyphs';
 import { drawText } from './font';
-import { drawSprite, spriteFor } from './spriteCache';
+import { drawSprite, spriteFor } from './sprites';
 
 /** Colour by glyph row (top to bottom), giving each letter a lit-from-above ramp. */
 type Ramp = readonly string[];
@@ -96,20 +97,24 @@ export class TitleScene {
   constructor(private readonly cast: readonly SpeciesDef[]) {}
 
   draw(ctx: CanvasRenderingContext2D, time: number, dt: number, showPrompt: boolean, touch = false): void {
+    worldSpace(ctx);
     this.drawSwimmer(ctx, time, dt);
+    uiSpace(ctx);
     const period = 5;
     const phase = (time % period) / period;
     const sweep = phase < 0.45 ? -40 + (phase / 0.45) * (VIEW_W + 80) : null;
-    word(ctx, 'DOWN UNDER', VIEW_W / 2, 24, time, { scale: 3, ramp: GOLD, bob: 1.5, shine: sweep });
-    word(ctx, 'AGAIN', VIEW_W / 2, 50, time + 0.6, { scale: 4, ramp: AQUA, bob: 2, shine: sweep === null ? null : sweep - 30 });
-    drawText(ctx, 'FLORIDA: RIVER TO REEF', VIEW_W / 2, 89, P.cream, { align: 'center', shadow: P.ink });
+    word(ctx, 'DOWN UNDER', VIEW_W / 2, 30, time, { scale: 4, ramp: GOLD, bob: 1.5, shine: sweep });
+    word(ctx, 'AGAIN', VIEW_W / 2, 62, time + 0.6, { scale: 5, ramp: AQUA, bob: 2, shine: sweep === null ? null : sweep - 30 });
+    drawText(ctx, 'FLORIDA: RIVER TO REEF', VIEW_W / 2, 108, P.cream, { align: 'center', shadow: P.ink });
     if (showPrompt) {
       if (Math.floor(time * 1.6) % 2 === 0) {
-        word(ctx, touch ? 'TAP TO START' : 'PRESS ANY KEY', VIEW_W / 2, 124, time, { scale: 2, ramp: WHITE, bob: 0, shine: null });
+        word(ctx, touch ? 'TAP TO START' : 'PRESS ANY KEY', VIEW_W / 2, 155, time, { scale: 2, ramp: WHITE, bob: 0, shine: null });
       }
-      if (!touch) drawText(ctx, 'OR CLICK TO START', VIEW_W / 2, 145, P.cream, { align: 'center', shadow: P.ink });
+      if (!touch) drawText(ctx, 'OR CLICK TO START', VIEW_W / 2, 180, P.cream, { align: 'center', shadow: P.ink });
     }
-    drawText(ctx, 'A FAN-MADE TRIBUTE TO THE 1994 CLASSIC', VIEW_W / 2, VIEW_H - 10, P.silver, { align: 'center', shadow: P.ink });
+    ctx.fillStyle = 'rgba(16,24,44,0.62)';
+    ctx.fillRect(VIEW_W / 2 - 118, VIEW_H - 14, 236, 13);
+    drawText(ctx, 'A FAN-MADE TRIBUTE TO THE 1994 CLASSIC', VIEW_W / 2, VIEW_H - 11, P.cream, { align: 'center', shadow: P.ink });
   }
 
   /** Every so often a big creature cruises across the foreground. */
@@ -122,7 +127,7 @@ export class TitleScene {
       this.swimmer = {
         def: pick,
         facing,
-        x: facing === 1 ? -pick.length : VIEW_W + pick.length,
+        x: facing === 1 ? -pick.length : WORLD_W + pick.length,
         y: 112 + ((time * 13) % 60),
         speed: 26 + (pick.length % 5) * 4,
       };
@@ -130,10 +135,9 @@ export class TitleScene {
     }
     const s = this.swimmer;
     s.x += s.facing * s.speed * dt;
-    const spr = spriteFor(s.def);
-    const frame = Math.floor(time * 3) % 2;
-    drawSprite(ctx, spr, frame, Math.round(s.x), Math.round(s.y + Math.sin(time * 1.3) * 2), s.facing);
-    if (s.x < -s.def.length - 10 || s.x > VIEW_W + s.def.length + 10) {
+    const y = s.y + Math.sin(time * 1.3) * 2;
+    drawSprite(ctx, spriteFor(s.def), time * 0.8, s.x, y, s.facing);
+    if (s.x < -s.def.length - 10 || s.x > WORLD_W + s.def.length + 10) {
       this.swimmer = null;
       this.nextSwimmer = 6 + ((time * 3.1) % 6);
     }

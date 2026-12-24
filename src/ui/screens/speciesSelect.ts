@@ -1,8 +1,7 @@
 import type { SpeciesDef, Tier } from '../../data/schema';
 import { buildCustomDef } from '../../data/sandbox';
-import { spriteFor, bake } from '../../render/spriteCache';
-import { generateFishSprite } from '../../render/fishSprite';
-import { button, h, panel, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h, panel } from '../dom';
 import type { ScreenView } from './types';
 
 const TIER_ORDER: Tier[] = ['herbivore', 'omnivore', 'carnivore', 'apex'];
@@ -22,9 +21,7 @@ const TIER_COLOR: Record<Tier, string> = {
 };
 
 function preview(def: SpeciesDef): HTMLElement {
-  const frame = spriteFor(def).frames[0];
-  const scale = Math.max(1, Math.min(4, Math.floor(56 / def.length)));
-  return h('div', { class: 'h-14 flex items-center justify-center' }, frame ? spriteImg(frame, scale) : null);
+  return h('div', { class: 'h-14 flex items-center justify-center' }, portrait(def, 130));
 }
 
 export const speciesSelectScreen: ScreenView = (app) => {
@@ -58,12 +55,11 @@ export const speciesSelectScreen: ScreenView = (app) => {
   let customCard: HTMLElement;
   if (spec) {
     const def = buildCustomDef(spec);
-    const frame = def.look ? bake(generateFishSprite(def.look, def.length, def.height)).frames[0] : undefined;
     customCard = h(
       'div',
       { class: 'card flex flex-col gap-2 items-start' },
       h('span', { class: 'text-pink text-[10px]', text: 'YOUR CUSTOM FISH' }),
-      frame ? spriteImg(frame, Math.max(1, Math.min(4, Math.floor(56 / def.length)))) : null,
+      portrait(def, 130),
       h('span', { class: 'text-yellow', text: def.name }),
       h(
         'div',
