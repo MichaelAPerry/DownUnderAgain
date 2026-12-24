@@ -1,7 +1,7 @@
 {
   "name": "down-under-again",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A retro pixel-art ecosystem survival game set along Florida's river-to-sea transect.",
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "test": "vitest run",
     "check": "npm run typecheck && vitest run",
     "e2e": "playwright test",
-    "sprites": "vitest run --config tools/vitest.tools.config.ts",
+    "art": "python3 tools/art/cut.py",
     "screenshots": "node tools/screenshots.mjs",
     "music": "node tools/renderMusic.mjs",
     "build:single": "tsc --noEmit && vite build --mode single"

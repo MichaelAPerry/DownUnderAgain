@@ -5,8 +5,8 @@ import { CODE_PREFIX_INVITE, CODE_PREFIX_REPLY } from '../../net/signal';
 import { qrCanvas, startQrScan } from '../../net/qr';
 import type { QrScan } from '../../net/qr';
 import { SLOT_COLORS, slotColor } from '../../render/lanHud';
-import { spriteFor } from '../../render/spriteCache';
-import { button, h, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h } from '../dom';
 
 export { SLOT_COLORS, slotColor };
 
@@ -103,9 +103,7 @@ export function fishById(app: AppApi, id: string): SpeciesDef | undefined {
 
 /** A crisp sprite preview that fits in roughly `px` pixels of width. */
 export function fishIcon(def: SpeciesDef, px = 32): HTMLElement {
-  const frame = spriteFor(def).frames[0];
-  const scale = Math.max(1, Math.min(4, Math.floor(px / Math.max(1, def.length))));
-  return h('span', { class: 'inline-flex items-center justify-center shrink-0', style: { minWidth: `${px}px` } }, frame ? spriteImg(frame, scale) : null);
+  return h('span', { class: 'inline-flex items-center justify-center shrink-0', style: { minWidth: `${px}px` } }, portrait(def, px));
 }
 
 const TIER_COLOR: Record<Tier, string> = {

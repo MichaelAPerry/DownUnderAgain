@@ -9,8 +9,9 @@ import {
 } from '../src/data/sandbox';
 import { ZONE_IDS } from '../src/data/schema';
 import { CUSTOM_SHAPES } from '../src/data/sandbox';
-import { generateFishSprite } from '../src/render/fishSprite';
-import { foodSprite, FOOD_SPRITE_IDS } from '../src/render/foodSprites';
+import { CREATURES, MOLDS, SCENERY } from '../src/assets/atlas';
+import { IMAGE_NAMES } from '../src/render/images';
+import { PIECES_USED, PICTURES_USED } from '../src/render/scenery';
 import { GLYPHS } from '../src/render/fontGlyphs';
 
 const known = new Set<string>();
@@ -194,18 +195,18 @@ describe('screen machine', () => {
 });
 
 describe('sprites and font', () => {
-  it('every species sprite matches its gameplay size and has two frames', () => {
+  it('every species has a picture as long as it plays', () => {
     for (const d of FLORIDA.all) {
-      const s = d.look ? generateFishSprite(d.look, d.length, d.height) : foodSprite(d.sprite!);
-      expect(s.w).toBe(d.length);
-      expect(s.h).toBe(d.height);
-      expect(s.frames.length).toBe(2);
-      expect(s.frames[0]!.some((c) => c !== null)).toBe(true);
+      const at = CREATURES[d.look ? d.id : d.sprite!];
+      expect(at, d.id).toBeDefined();
+      if (d.look) expect(Math.abs(at![2] - d.length * 2.5), d.id).toBeLessThan(1);
     }
+    for (const shape of CUSTOM_SHAPES) expect(MOLDS[shape], shape).toBeDefined();
   });
 
-  it('all food sprites parse', () => {
-    for (const id of FOOD_SPRITE_IDS) expect(() => foodSprite(id)).not.toThrow();
+  it('every piece of scenery and every backdrop ships', () => {
+    for (const id of PIECES_USED) expect(SCENERY[id], id).toBeDefined();
+    for (const n of [...PICTURES_USED, 'creatures', 'molds', 'scenery', 'sky']) expect(IMAGE_NAMES).toContain(n);
   });
 
   it('font covers every character the game prints', () => {

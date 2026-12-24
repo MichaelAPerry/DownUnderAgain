@@ -1,7 +1,7 @@
 /**
  * Captures in-game screenshots of each zone for docs and art review.
  * Usage: start `npm run dev -- --port 5181`, then `npm run screenshots`.
- * Output: docs/screenshots/*.png (1152x648, i.e. the 384x216 view at 3x).
+ * Output: docs/screenshots/*.png (960x540, one canvas pixel each).
  */
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -21,7 +21,7 @@ const SHOTS = [
 ];
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1152, height: 648 } });
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const problems = [];
 page.on('pageerror', (e) => problems.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') problems.push(m.text()); });

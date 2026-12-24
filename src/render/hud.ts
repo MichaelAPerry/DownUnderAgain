@@ -1,6 +1,6 @@
-/** In-game heads-up display, drawn on the low-res canvas with the bitmap font. */
+/** In-game heads-up display, drawn in interface units with the bitmap font. */
 import { PALETTE } from '../data/palette';
-import { VIEW_H, VIEW_W } from '../engine/camera';
+import { TO_UI, UI_H as VIEW_H, UI_W as VIEW_W } from './screen';
 import type { Camera } from '../engine/camera';
 import { clamp } from '../engine/math';
 import type { Outcome, Toast } from '../modes/session';
@@ -26,6 +26,11 @@ function bar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, fra
   ctx.fillRect(x, y, Math.round(w * clamp(frac, 0, 1)), 5);
   ctx.fillStyle = 'rgba(244,244,244,0.35)';
   ctx.fillRect(x, y, Math.round(w * clamp(frac, 0, 1)), 1);
+}
+
+function plate(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  ctx.fillStyle = 'rgba(16,24,44,0.62)';
+  ctx.fillRect(x, y, w, h);
 }
 
 /**
@@ -66,19 +71,22 @@ export function drawHud(ctx: CanvasRenderingContext2D, s: HudModel, cam: Camera,
   const blink = Math.floor(time * 3) % 2 === 0;
   const sh = { shadow: P.ink };
 
-  // Meters.
+  // Meters, on a plate so the reef never shows through the words.
+  const cleaner = p.def.kind !== 'fish' || p.def.behavior.cleaner;
+  plate(ctx, 1, 1, Math.max(105, textWidth(p.def.name) + 7), cleaner ? 31 : 41);
   const energy = p.energy / 100;
   drawText(ctx, 'ENERGY', 4, 4, P.cream, sh);
   bar(ctx, 46, 5, 56, energy, energy > 0.5 ? P.seafoam : energy > 0.2 ? P.gold : P.red);
   drawText(ctx, 'HEALTH', 4, 13, P.cream, sh);
   bar(ctx, 46, 14, 56, p.hp / p.maxHp, P.pink);
-  if (p.def.kind === 'fish' && !p.def.behavior.cleaner) {
+  if (!cleaner) {
     drawText(ctx, 'PARAS.', 4, 22, P.cream, sh);
     bar(ctx, 46, 23, 56, p.parasites, p.parasites > PARASITE_DANGER ? P.magenta : P.violet);
   }
-  drawText(ctx, p.def.name, 4, 32, P.silver, sh);
+  drawText(ctx, p.def.name, 4, cleaner ? 22 : 32, P.white, sh);
 
   // Score, mode extras.
+  plate(ctx, VIEW_W - 78, 1, 77, s.mode.usesEvolution ? 31 : 13);
   drawText(ctx, `SCORE ${String(s.score).padStart(6, '0')}`, VIEW_W - 4, 4, P.yellow, { align: 'right', shadow: P.ink });
   if (s.mode.usesEvolution) {
     drawText(ctx, `BIO ${s.biomass}`, VIEW_W - 4, 13, P.lime, { align: 'right', shadow: P.ink });
@@ -98,6 +106,7 @@ export function drawHud(ctx: CanvasRenderingContext2D, s: HudModel, cam: Camera,
   const sal = s.world.terrain.salinityAt(p.x);
   const salLabel = sal < 0.15 ? 'FRESH' : sal < 0.8 ? 'BRACKISH' : 'SALT';
   const loc = `${zone.name}  ${Math.round(yToMeters(p.y))}M  ${salLabel}`;
+  plate(ctx, 1, VIEW_H - 14, textWidth(loc) + 7, 13);
   drawText(ctx, loc, 4, VIEW_H - 11, P.cream, sh);
 
   // Warnings, most urgent first.
@@ -116,8 +125,8 @@ export function drawHud(ctx: CanvasRenderingContext2D, s: HudModel, cam: Camera,
   const cy = cam.y;
   for (const o of s.world.near(p.x, p.y, 260, scratch)) {
     if (!o.alive || o === p || !canEat(o, p)) continue;
-    const sx = o.x - cx;
-    const sy = o.y - cy;
+    const sx = (o.x - cx) * TO_UI;
+    const sy = (o.y - cy) * TO_UI;
     if (sx >= 0 && sx < VIEW_W && sy >= 0 && sy < VIEW_H) continue;
     const ax = clamp(sx, 6, VIEW_W - 10);
     // With touch controls up, right-edge arrows stay above the BURST/PAUSE cluster.

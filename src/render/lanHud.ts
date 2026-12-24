@@ -1,6 +1,6 @@
 /** LAN extras drawn over the HUD: player name tags and a compact leaderboard. */
 import { PALETTE } from '../data/palette';
-import { VIEW_W } from '../engine/camera';
+import { UI_W as VIEW_W, TO_UI } from './screen';
 import type { Camera } from '../engine/camera';
 import type { RosterEntry } from '../net/protocol';
 import type { Entity } from '../sim/types';
@@ -32,8 +32,8 @@ export function drawNameTags(
     const slot = slotOf(e);
     const name = names.get(slot);
     if (!slot || !name) continue;
-    const x = Math.round(e.px + (e.x - e.px) * alpha - cam.x);
-    const y = Math.round(e.py + (e.y - e.py) * alpha - cam.y - e.def.height / 2 - 10);
+    const x = (e.px + (e.x - e.px) * alpha - cam.x) * TO_UI;
+    const y = (e.py + (e.y - e.py) * alpha - cam.y - e.def.height / 2) * TO_UI - 10;
     drawText(ctx, name, x, y, slotColor(slot), { align: 'center', shadow: PALETTE.ink });
   }
 }

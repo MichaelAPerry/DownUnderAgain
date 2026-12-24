@@ -7,9 +7,9 @@ Under* (MECC, 1994), set along a Florida river-to-sea transect.
 
 - **TypeScript (strict)** with `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`
 - **Vite** for dev/build, **Vitest** for tests (headless, Node)
-- **Canvas 2D** for the game, rendered at **384x216** and scaled up by whole numbers (`image-rendering: pixelated`)
+- **Canvas 2D** for the game, rendered at **960x540**: the world is 384x216 units and the art holds 2.5 pixels per unit
 - **Tailwind v4** for DOM menus layered over the canvas; *Press Start 2P* for menus, a custom 5x7 bitmap font for the HUD
-- No runtime framework, no art or audio assets: sprites are generated from data, SFX are synthesised with WebAudio
+- No runtime framework. Pictures are generated sheets cut by `tools/art/cut.py` into `src/assets`; music and SFX are synthesised with WebAudio
 
 ## Layout
 
@@ -19,7 +19,7 @@ src/
   app/
     game.ts               controller: loop, input, audio, save, screen FSM, implements AppApi
     feedback.ts           session feedback events -> particles + sound
-    layout.ts             whole-number canvas scaling
+    layout.ts             canvas scaling
     api.ts                AppApi: the only surface UI screens may use
     screens.ts            Screen state machine + legal transition table
     save.ts               localStorage persistence; untrusted input is validated field by field
@@ -50,17 +50,16 @@ src/
   modes/
     session.ts            one run: modes, stages, lives, score, biomass, codex discoveries
   render/
-    worldRenderer.ts      composes the frame: baked scenery, live water effects, sprites, darkness, glow, particles
-    env/                  scenery art: chunk cache (tiles), ground materials, props, sky/water backdrop
-    art/                  colour ramps and raster helpers for the fish sprite generator
+    worldRenderer.ts      composes the frame: scenery, sprites, darkness, light organs, particles, cues
+    scenery.ts            backdrops, ground, plants and corals placed from the terrain
+    sprites.ts            creature pictures, the baked swimming cycle, custom fish colouring
+    images.ts screen.ts   picture loading; the world, canvas and interface sizes
     hud.ts                meters, warnings, threat arrows, toasts
-    fishSprite.ts         procedural shaded fish sprites from `look` (shape, colours, pattern)
-    foodSprites.ts        hand-drawn plant / invertebrate sprites
-    spriteCache.ts font.ts fontGlyphs.ts pixelSprite.ts
+    font.ts fontGlyphs.ts the bitmap font
   ui/
     dom.ts                textContent-only DOM builder (no innerHTML anywhere)
     screens/*.ts          one ScreenView per menu screen
-tests/                    Vitest: data invariants, food web, sim determinism/behaviour, sessions, save, sprites
+tests/                    Vitest: data invariants, food web, sim determinism/behaviour, sessions, save, pictures
 e2e/                      Playwright smoke tests driving every screen in a real browser
 ```
 
@@ -123,23 +122,21 @@ and suppress small native reef fish.
 
 | Work | Model |
 |---|---|
-| Architecture, schema, sim, AI, food web, terrain, renderer, sprite generator, session, app controller, integration, balance, review | Opus |
+| Architecture, schema, sim, AI, food web, terrain, renderer, session, app controller, integration, balance, review | Opus |
 | Florida species + food data and codex text | Sonnet (validated by `validateRegion` tests + manual biology review) |
 | Six menu screens (briefing, paused, stage end, results, codex, help) | Sonnet (reviewed; one keyboard double-fire bug fixed) |
 | Playwright e2e suite + CI job; compact species tables | Sonnet (data refactor proven identical against a JSON snapshot) |
-| Shaded fish sprite generator; baked environment art and food sprites | Opus art passes (reviewed against rendered sheets and in-game screenshots) |
 | Bitmap font glyphs, upgrade table | Haiku (font visually reviewed; one description corrected) |
 
 ## Rendering performance
 
-Static scenery (terrain, props, distant silhouettes) is painted once into
-256×128 world-space chunk canvases the first time each comes into view, in
-four layers (far/near silhouettes, props behind fish, foreground). Up to 56
-chunks are cached with least-recently-used eviction. Only animated details
-(grass sway, caustics, light rays, surface, particles) are drawn live, which
-keeps every zone at 60 fps.
+Pictures are cut to the size they are shown at, so nothing is scaled while
+playing. Each creature's tail beat and each soft plant's sway is baked once into
+a strip of frames; the ground is laid along the floor's outline once per
+128-unit stretch and cached. What is drawn live is mostly copying: backdrop,
+pieces, creatures, a few light shafts and the darkness.
 
-Art tools: `npm run sprites` renders a contact sheet of every creature;
+Art tools: `npm run art` cuts `art/sheets` into `src/assets`;
 `npm run screenshots` captures each zone in a real browser.
 
 ## LAN multiplayer

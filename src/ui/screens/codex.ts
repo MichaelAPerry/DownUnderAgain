@@ -1,7 +1,7 @@
 import type { SpeciesDef, Tier } from '../../data/schema';
 import { foodWebFor } from '../../sim/foodWeb';
-import { spriteFor } from '../../render/spriteCache';
-import { button, h, panel, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h, panel } from '../dom';
 import type { ScreenView } from './types';
 
 const GROUPS: ReadonlyArray<readonly [Tier, string]> = [
@@ -18,9 +18,8 @@ export const codexScreen: ScreenView = (app) => {
   const known = (d: SpeciesDef): boolean => found.has(d.id);
   const discovered = all.filter(known).length;
 
-  const sprite = (def: SpeciesDef, scale: number, hidden: boolean): HTMLElement => {
-    const frame = spriteFor(def).frames[0];
-    const c = frame ? spriteImg(frame, scale) : h('span');
+  const sprite = (def: SpeciesDef, width: number, hidden: boolean): HTMLElement => {
+    const c = portrait(def, width);
     if (hidden) c.classList.add('opacity-30', 'brightness-0');
     return h('span', { class: 'flex items-center justify-center h-10 w-full overflow-hidden' }, c);
   };
@@ -32,15 +31,13 @@ export const codexScreen: ScreenView = (app) => {
   const show = (def: SpeciesDef): void => {
     details.replaceChildren();
     if (!known(def)) {
-      details.append(sprite(def, 3, true), h('div', { class: 'text-yellow text-center', text: '???' }));
+      details.append(sprite(def, 90, true), h('div', { class: 'text-yellow text-center', text: '???' }));
       return;
     }
     const web = foodWebFor(def, all);
-    const scale = Math.max(1, Math.min(8, Math.floor(120 / Math.max(def.length, def.height))));
-    const frame = spriteFor(def).frames[0];
     const zones = def.habitats.map((hb) => app.region.zones.find((z) => z.id === hb.zone)?.name ?? hb.zone);
     details.append(
-      h('div', { class: 'flex items-center justify-center min-h-[64px]' }, frame ? spriteImg(frame, scale) : null),
+      h('div', { class: 'flex items-center justify-center min-h-[64px]' }, portrait(def, 220, 6)),
       h('div', { class: 'text-yellow text-xs text-center', text: def.name.toUpperCase() }),
       h('div', { class: 'text-silver text-[8px] italic text-center', text: def.scientific }),
       h('div', { class: 'text-center' }, h('span', { class: `chip ${def.native ? 'text-lime' : 'text-orange'}`, text: def.codex.status.toUpperCase() })),
@@ -66,7 +63,7 @@ export const codexScreen: ScreenView = (app) => {
           attrs: { type: 'button', 'data-sfx': 'select' },
           onClick: () => show(def),
         },
-        sprite(def, def.length < 10 ? 3 : 2, !known(def)),
+        sprite(def, 76, !known(def)),
         h('span', { class: 'text-[8px] text-center', text: known(def) ? def.name : '???' }),
       ),
     );

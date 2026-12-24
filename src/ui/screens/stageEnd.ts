@@ -1,12 +1,10 @@
 import type { SpeciesDef } from '../../data/schema';
-import { spriteFor } from '../../render/spriteCache';
-import { button, h, panel, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h, panel } from '../dom';
 import type { ScreenView } from './types';
 
 function preview(def: SpeciesDef): HTMLElement {
-  const frame = spriteFor(def).frames[0];
-  const scale = Math.max(2, Math.min(6, Math.floor(100 / def.length)));
-  return h('div', { class: 'flex items-center justify-center min-h-[48px] my-2' }, frame ? spriteImg(frame, scale) : null);
+  return h('div', { class: 'flex items-center justify-center min-h-[48px] my-2' }, portrait(def, 200));
 }
 
 export const stageEndScreen: ScreenView = (app) => {

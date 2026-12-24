@@ -8,9 +8,8 @@ import {
 import type { CustomFishSpec, SandboxStat } from '../../data/sandbox';
 import { ZONE_IDS } from '../../data/schema';
 import type { ZoneId } from '../../data/schema';
-import { generateFishSprite } from '../../render/fishSprite';
-import { bake } from '../../render/spriteCache';
-import { button, h, panel, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h, panel } from '../dom';
 import type { ScreenView } from './types';
 
 function cycle<T>(list: readonly T[], cur: T, dir: number): T {
@@ -51,7 +50,6 @@ export const sandboxScreen: ScreenView = (app) => {
     } catch {
       def = null;
     }
-    const frame = def?.look ? bake(generateFishSprite(def.look, def.length, def.height)).frames[0] : undefined;
 
     const nameInput = h('input', {
       class: 'font-pixel text-[10px] bg-ink text-yellow border-2 border-charcoal px-2 py-1 w-full',
@@ -122,7 +120,7 @@ export const sandboxScreen: ScreenView = (app) => {
           h(
             'div',
             { class: 'card flex items-center justify-center h-28' },
-            frame ? spriteImg(frame, Math.max(1, Math.min(6, Math.floor(200 / (def?.length ?? 20))))) : h('span', { text: '?' }),
+            def ? portrait(def, 230, 6) : h('span', { text: '?' }),
           ),
           nameInput,
           h('div', { class: left < 0 ? 'text-red' : 'text-lime', text: `POINTS LEFT: ${left}/${SANDBOX_POINTS}` }),

@@ -11,11 +11,12 @@ import { AudioEngine } from '../audio/engine';
 import type { Sfx } from '../audio/sfx';
 import { SONGS } from '../audio/songs';
 import type { SongId } from '../audio/songs';
-import { Camera, VIEW_H, VIEW_W } from '../engine/camera';
+import { Camera, GROUND_H, VIEW_H, VIEW_W } from '../engine/camera';
 import { Input } from '../engine/input';
 import { GameLoop } from '../engine/loop';
 import { GameSession, MODES } from '../modes/session';
 import { canEvolve, drawHud } from '../render/hud';
+import { uiSpace, worldSpace } from '../render/screen';
 import { WorldRenderer } from '../render/worldRenderer';
 import { TitleScene } from '../render/titleScreen';
 import { SIM_DT, World } from '../sim/world';
@@ -109,6 +110,7 @@ export class Game implements AppApi {
     this.attract = new World(this.region, (Date.now() & 0x7fffffff) >>> 0);
     this.renderedWorld = this.attract;
     this.renderer = new WorldRenderer(this.attract);
+    this.camera.floorAt = (x) => this.attract.terrain.floorAt(x);
     this.camera.snap(900, 60);
 
     // Browsers only allow audio to start inside these user-gesture events.
@@ -279,6 +281,7 @@ export class Game implements AppApi {
     if (this.renderedWorld === w) return;
     this.renderedWorld = w;
     this.renderer = new WorldRenderer(w);
+    this.camera.floorAt = (x) => w.terrain.floorAt(x);
   }
 
   // ---- loop --------------------------------------------------------------
@@ -389,7 +392,7 @@ export class Game implements AppApi {
       const span = this.region.width - VIEW_W;
       const t = (this.time * 16) % (span * 2);
       this.camera.x = t < span ? t : span * 2 - t;
-      this.camera.y = scr === 'title' ? -24 + Math.sin(this.time * 0.25) * 3 : 10 + Math.sin(this.time * 0.1) * 30;
+      this.camera.y = scr === 'title' ? -24 + Math.sin(this.time * 0.25) * 3 : Math.min(10 + Math.sin(this.time * 0.1) * 30, this.camera.floorAt(this.camera.x + VIEW_W / 2) + GROUND_H - VIEW_H);
       if (scr === 'title' && Math.random() < frameDt * 2.5) {
         this.renderer.bubbles(this.camera.x + Math.random() * VIEW_W, this.camera.y + VIEW_H - 4, 1 + Math.floor(Math.random() * 3));
       }
@@ -400,6 +403,7 @@ export class Game implements AppApi {
       markPlayer: !!s && s.stageTime < 4,
     });
     if (live && s && scr !== 'briefing') {
+      uiSpace(ctx);
       drawHud(ctx, s, this.camera, this.time, { touch: this.touch.active });
       presentFeedback(s.feedback, this.renderer, (n) => this.sfx(n));
     }
@@ -411,6 +415,7 @@ export class Game implements AppApi {
       this.title.draw(ctx, this.time, frameDt, !this.started, document.documentElement.classList.contains('touch-ui'));
     }
     else if (!live || scr === 'briefing') {
+      worldSpace(ctx);
       ctx.fillStyle = 'rgba(20,20,32,0.25)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
@@ -636,6 +641,7 @@ export class Game implements AppApi {
     });
     const roster = host ? host.roster() : (client?.roster ?? []);
     const slotOf = (e: Entity) => (host ? host.slotOf(e) : (client?.slotOf(e) ?? 0));
+    uiSpace(ctx);
     drawNameTags(ctx, world.entities, me, roster, slotOf, this.camera, a);
     const mySlot = host ? 1 : (client?.slot ?? 0);
     if (me && me.alive && scr !== 'lanResults') {
@@ -656,6 +662,7 @@ export class Game implements AppApi {
         stageProgress: 0,
         stageTime: 99,
       };
+      uiSpace(ctx);
       drawHud(ctx, model, this.camera, this.time, { touch: this.touch.active });
     }
     if (scr !== 'lanResults') drawLeaderboard(ctx, roster, mySlot);

@@ -1,7 +1,7 @@
 import type { SpeciesDef } from '../../data/schema';
 import { STAGE_GROWTH, STAGE_TIME } from '../../modes/session';
-import { spriteFor } from '../../render/spriteCache';
-import { button, h, panel, spriteImg } from '../dom';
+import { portrait } from '../../render/sprites';
+import { button, h, panel } from '../dom';
 import type { ScreenView } from './types';
 
 function salinityLabel(def: SpeciesDef): string {
@@ -30,9 +30,7 @@ export const briefingScreen: ScreenView = (app) => {
   }
   else goal = 'GOAL: SURVIVE AS LONG AS YOU CAN';
 
-  const frame = spriteFor(sp).frames[0];
-  const scale = Math.max(2, Math.min(8, Math.floor(160 / sp.length)));
-  const preview = frame ? spriteImg(frame, scale) : null;
+  const preview = portrait(sp, 240, 6);
 
   const begin = (): void => app.begin();
 
